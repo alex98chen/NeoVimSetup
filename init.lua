@@ -2,6 +2,7 @@ vim.g.mapleader = " "
 require("alex.check_dependencies")
 require("alex.options")
 require("alex.lazy")
+require("alex.projectionist")
 require("alex.keymaps")
 vim.cmd.colorscheme("nightfox")
 
@@ -14,4 +15,11 @@ vim.api.nvim_create_autocmd("BufWritePre", {
         vim.fn.system({ "/usr/local/bin/stylua", filepath })
         vim.cmd("edit!") -- reload the file to reflect formatting changes
     end,
+})
+
+vim.opt.wildignore:append({
+    "**/build/**",
+    "**/install/**",
+    "**/dist/**",
+    "**/.git/**",
 })

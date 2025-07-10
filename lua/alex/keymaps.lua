@@ -11,6 +11,27 @@ vim.keymap.set(
     builtin.live_grep,
     { desc = "Live Grep" }
 )
+
+vim.keymap.set("v", "<leader>fg", function()
+    vim.cmd('normal! "vy')
+    local text = vim.fn.getreg("v")
+
+    -- Escape regex metacharacters (keep _)
+    text = text:gsub("([^%w_])", "\\%1")
+
+    -- Match exact prefix followed by non-word character or end of word
+    local pattern = text .. [[(?:\W|$)]]
+
+    require("telescope.builtin").grep_string({
+        search = pattern,
+        use_regex = true,
+    })
+end, {
+    noremap = true,
+    silent = true,
+    desc = "Grep Visual Selection (regex)",
+})
+
 vim.keymap.set(
     "n",
     "<leader>fb",
@@ -49,3 +70,155 @@ vim.keymap.set(
     { desc = "Exit terminal mode" }
 )
 -- End of terminal bindings
+-- -- Session Management (using persistence.nvim)
+vim.keymap.set("n", "<leader>rs", function()
+    require("persistence").load()
+end, { noremap = true, silent = true, desc = "Restore Current Session" })
+
+vim.keymap.set("n", "<leader>rl", function()
+    require("persistence").load({ last = true })
+end, { noremap = true, silent = true, desc = "Restore Last Session" })
+-- End of session management
+--
+-- Resize splits with Ctrl + arrow keys
+vim.keymap.set("n", "<C-Up>", ":resize -2<CR>", { silent = true })
+vim.keymap.set("n", "<C-Down>", ":resize +2<CR>", { silent = true })
+vim.keymap.set(
+    "n",
+    "<C-Left>",
+    ":vertical resize -2<CR>",
+    { silent = true }
+)
+vim.keymap.set(
+    "n",
+    "<C-Right>",
+    ":vertical resize +2<CR>",
+    { silent = true }
+)
+-- Navigation
+-- Instead of <C-w>h/j/k/l to move, use sh/sj/sk/sl
+vim.keymap.set("n", "sh", "<C-w>h")
+vim.keymap.set("n", "sj", "<C-w>j")
+vim.keymap.set("n", "sk", "<C-w>k")
+vim.keymap.set("n", "sl", "<C-w>l")
+--
+--
+-- Swap file
+vim.keymap.set("n", "<leader>sf", function()
+    local current = vim.fn.expand("%:p") -- full path
+    local rel = nil
+    local root = vim.fn.expand("%:p:h")
+    local target = nil
+    local alt_path = nil
+
+    -- Walk up to find project root
+    while root ~= "/" do
+        local entries = vim.fn.readdir(root)
+        local has_src = vim.tbl_contains(entries, "src")
+        local has_include = vim.tbl_contains(entries, "include")
+        if has_src or has_include then
+            break
+        end
+        root = vim.fn.fnamemodify(root, ":h")
+    end
+
+    if not root or root == "/" then
+        print("Not in src/ or include/ directory")
+        return
+    end
+
+    rel = current:sub(#root + 2)
+
+    local function try_extensions(base, exts)
+        for _, ext in ipairs(exts) do
+            local trial = base:gsub("%.%w+$", ext)
+            if vim.fn.filereadable(trial) == 1 then
+                return trial
+            end
+        end
+        return nil
+    end
+
+    if rel:match("^include/") then
+        target = rel:gsub("^include/", "src/")
+        local base = root .. "/" .. target
+        alt_path = try_extensions(base, { ".cpp", ".cc", ".c" })
+    elseif rel:match("^src/") then
+        target = rel:gsub("^src/", "include/")
+        alt_path = root .. "/" .. target:gsub("%.%w+$", ".h")
+    else
+        print("File not in src/ or include/ structure")
+        return
+    end
+
+    if alt_path and vim.fn.filereadable(alt_path) == 1 then
+        vim.cmd("edit " .. alt_path)
+    else
+        print("Alternate file not found: " .. (alt_path or "nil"))
+    end
+end, { desc = "Swap .h/.cpp file" })
+
+-- Copy to clipboard stuff
+-- Normal mode: <leader>y to yank current line to system clipboard
+vim.keymap.set("n", "<leader>y", '"+y', { desc = "Yank to clipboard" })
+
+-- Visual mode: <leader>y to yank selection to system clipboard
+vim.keymap.set("v", "<leader>y", '"+y', { desc = "Yank to clipboard" })
+
+-- Normal mode: <leader>Y to yank entire line to clipboard (like yy)
+vim.keymap.set(
+    "n",
+    "<leader>Y",
+    '"+yy',
+    { desc = "Yank line to clipboard" }
+)
+
+-- Normal mode: <leader>p to paste after cursor from clipboard
+vim.keymap.set("n", "<leader>p", '"+p', { desc = "Paste from clipboard" })
+
+-- Normal mode: <leader>P to paste before cursor from clipboard
+vim.keymap.set(
+    "n",
+    "<leader>P",
+    '"+P',
+    { desc = "Paste before from clipboard" }
+)
+
+-- Visual mode: replace selection with clipboard (preserve clipboard)
+vim.keymap.set(
+    "v",
+    "<leader>p",
+    '"_d"+P',
+    { desc = "Paste from clipboard (preserve)" }
+)
+
+-- lsp stuff
+vim.keymap.set(
+    "n",
+    "gd",
+    vim.lsp.buf.definition,
+    { desc = "Go to Definition" }
+)
+vim.keymap.set(
+    "n",
+    "gD",
+    vim.lsp.buf.declaration,
+    { desc = "Go to Declaration" }
+)
+vim.keymap.set(
+    "n",
+    "gi",
+    vim.lsp.buf.implementation,
+    { desc = "Go to Implementation" }
+)
+vim.keymap.set(
+    "n",
+    "gr",
+    vim.lsp.buf.references,
+    { desc = "Find References" }
+)
+
+-- Reload config
+vim.keymap.set("n", "<leader>rc", function()
+    dofile(vim.fn.stdpath("config") .. "/init.lua")
+end, { desc = "Reload Config" })
