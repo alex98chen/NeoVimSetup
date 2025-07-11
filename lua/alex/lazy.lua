@@ -197,4 +197,18 @@ require("lazy").setup({ -- your plugins here
     },
     -- For file switching
     { "tpope/vim-projectionist" },
+    -- debugging
+    {
+        "mfussenegger/nvim-dap",
+        dependencies = {
+            "rcarriga/nvim-dap-ui",
+            "theHamsta/nvim-dap-virtual-text", -- optional, shows variable values inline
+            "nvim-neotest/nvim-nio",
+        },
+        config = function()
+            require("alex.dap")
+            require("dapui").setup()
+            require("nvim-dap-virtual-text").setup()
+        end,
+    },
 })

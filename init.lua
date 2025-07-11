@@ -3,6 +3,7 @@ require("alex.check_dependencies")
 require("alex.options")
 require("alex.lazy")
 require("alex.projectionist")
+require("alex.dap_helpers")
 require("alex.keymaps")
 vim.cmd.colorscheme("nightfox")
 

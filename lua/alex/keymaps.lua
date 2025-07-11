@@ -101,6 +101,8 @@ vim.keymap.set("n", "sh", "<C-w>h")
 vim.keymap.set("n", "sj", "<C-w>j")
 vim.keymap.set("n", "sk", "<C-w>k")
 vim.keymap.set("n", "sl", "<C-w>l")
+vim.keymap.set("n", "<leader>b", "<C-^>", { desc = "Previous buffer" })
+
 --
 --
 -- Swap file
@@ -218,7 +220,42 @@ vim.keymap.set(
     { desc = "Find References" }
 )
 
+vim.keymap.set("n", "gb", "<C-o>")
+vim.keymap.set("n", "gf", "<C-i>")
+
 -- Reload config
 vim.keymap.set("n", "<leader>rc", function()
     dofile(vim.fn.stdpath("config") .. "/init.lua")
 end, { desc = "Reload Config" })
+
+-- Debug
+-- Debugging core actions
+vim.keymap.set("n", "<leader>dc", function()
+    require("dap").continue()
+end, { desc = "DAP Continue" })
+vim.keymap.set("n", "<leader>db", function()
+    require("dap").toggle_breakpoint()
+end, { desc = "DAP Toggle Breakpoint" })
+vim.keymap.set("n", "<leader>ds", function()
+    require("dap").step_over()
+end, { desc = "DAP Step Over" })
+vim.keymap.set("n", "<leader>di", function()
+    require("dap").step_into()
+end, { desc = "DAP Step Into" })
+vim.keymap.set("n", "<leader>do", function()
+    require("dap").step_out()
+end, { desc = "DAP Step Out" })
+
+-- GTest-specific
+vim.keymap.set("n", "<leader>dt", function()
+    require("alex.dap_helpers").run_gtest_prompt()
+end, { desc = "Run GTest under cursor" })
+
+-- UI and session control
+vim.keymap.set("n", "<leader>du", function()
+    require("dapui").toggle()
+end, { desc = "Toggle DAP UI" })
+vim.keymap.set("n", "<leader>dq", function()
+    require("dap").terminate()
+    require("dapui").close()
+end, { desc = "Quit DAP & close UI" })
