@@ -64,6 +64,12 @@ vim.keymap.set("n", "<leader>tf", ":tabnext<CR>", { desc = "Next Tab" })
 -- End of nvim-tree bindings
 -- Terminal bindings
 vim.keymap.set(
+    "n",
+    "<leader>tt",
+    "<cmd>ToggleTerm<CR>",
+    { desc = "Toggle Terminal" }
+)
+vim.keymap.set(
     "t",
     "<Esc>",
     [[<C-\><C-n>]],
@@ -259,3 +265,11 @@ vim.keymap.set("n", "<leader>dq", function()
     require("dap").terminate()
     require("dapui").close()
 end, { desc = "Quit DAP & close UI" })
+
+-- Explain issues
+vim.keymap.set(
+    "n",
+    "<leader>e",
+    vim.diagnostic.open_float,
+    { desc = "Show Diagnostic Under Cursor" }
+)

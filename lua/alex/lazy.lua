@@ -38,7 +38,19 @@ require("lazy").setup({ -- your plugins here
         "neovim/nvim-lspconfig",
         config = function()
             local lspconfig = require("lspconfig")
-            lspconfig.clangd.setup({})
+
+            lspconfig.clangd.setup({
+                on_init = function(client)
+                    -- Filter out workspace folders containing /install/
+                    local folders = client.workspace_folders or {}
+                    client.workspace_folders = vim.tbl_filter(
+                        function(folder)
+                            return not folder.name:match("/install/")
+                        end,
+                        folders
+                    )
+                end,
+            })
         end,
     },
     -- Sidebar with tree

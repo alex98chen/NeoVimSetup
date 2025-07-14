@@ -77,5 +77,6 @@
 ## 🖥️ Terminal
 | Mode     | Keybind     | Action                         |
 |----------|-------------|--------------------------------|
+| Normal   | <leader>tt  | Toggle terminal                |
 | Terminal | <Esc>       | Exit terminal mode             |
 

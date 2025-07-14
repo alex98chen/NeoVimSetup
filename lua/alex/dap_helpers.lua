@@ -16,11 +16,35 @@ function M.detect_gtest_name_under_cursor()
 end
 
 function M.run_gtest_prompt()
-    local binary = vim.fn.input(
-        "Path to GTest binary: ",
-        vim.fn.getcwd() .. "/",
-        "file"
-    )
+    local function guess_gtest_binary()
+        local project_root = vim.fn.getcwd()
+        local filename = vim.fn.expand("%:t:r")
+
+        -- Recursively search build/ for an executable with the same name
+        local handle = io.popen(
+            "find "
+                .. project_root
+                .. "/build -type f -executable -name '"
+                .. filename
+                .. "' 2>/dev/null"
+        )
+        local result = handle:read("*a")
+        handle:close()
+
+        local match = result:match("[^\r\n]+")
+        if match then
+            return match
+        else
+            print("No matching binary found. Please enter manually.")
+            return vim.fn.input(
+                "Path to GTest binary: ",
+                project_root .. "/build/",
+                "file"
+            )
+        end
+    end
+
+    local binary = guess_gtest_binary()
     local test_name = M.detect_gtest_name_under_cursor()
         or vim.fn.input("Test name (e.g. MySuite.MyCase): ")
 
