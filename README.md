@@ -13,6 +13,8 @@ Run:
 That installs the core dependencies, symlinks this repo to `~/.config/nvim`, bootstraps
 `lazy.nvim`, installs Codex and OpenCode CLIs, and installs a launcher at
 `~/.local/bin/nvim-workspace` plus short aliases at `~/.local/bin/nw` and `~/.local/bin/nwt`.
+It also installs the repo-managed tmux config to `~/.tmux.conf` and
+`~/.config/tmux/tmux.conf`.
 
 If you want to skip one or both AI CLIs during setup:
 
@@ -61,6 +63,14 @@ If that directory is not already on your `PATH`, add this to your shell config:
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
+## Repo guides
+
+For fast orientation when working on this repo, start with:
+
+- `AGENTS.md`
+- `CONFIG_OVERVIEW.md`
+- `TROUBLESHOOTING.md`
+
 ## Tmux workspace launcher
 
 Use:
@@ -90,6 +100,18 @@ To hide/show the assistant pane after launch:
 
 - Run `nwt` inside the tmux session
 - Or in Neovim, use `<leader>tz`
+
+Tracked tmux bindings live in:
+
+- `tmux/.tmux.conf`
+
+That file defines the pane navigation and copy-mode behavior used by this setup, including:
+
+- `Ctrl-h/j/k/l` to move between tmux panes
+- `Ctrl-b` then `[` to enter tmux copy mode
+- `v` then `y` in copy mode to copy selected text
+
+Clipboard copy uses `pbcopy` on macOS and `xclip` on Linux.
 
 Examples:
 

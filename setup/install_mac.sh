@@ -19,6 +19,9 @@ CONFIG_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # Create config symlink
 mkdir -p ~/.config
 ln -sfn "$CONFIG_DIR" ~/.config/nvim
+mkdir -p ~/.config/tmux
+ln -sfn "$CONFIG_DIR/tmux/.tmux.conf" ~/.tmux.conf
+ln -sfn "$CONFIG_DIR/tmux/.tmux.conf" ~/.config/tmux/tmux.conf
 
 # Install launcher
 mkdir -p ~/.local/bin
@@ -36,3 +39,4 @@ fi
 "$SCRIPT_DIR/install_ai_clis.sh"
 
 echo "Setup complete. Run 'nvim' to start or 'nvim-workspace' for the tmux layout."
+echo "Tmux config installed at ~/.tmux.conf and ~/.config/tmux/tmux.conf."
