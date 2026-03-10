@@ -44,6 +44,14 @@ vim.opt.wildignore:append({
     "**/dist/**",
     "**/.git/**",
 })
+
+-- Refresh on changes
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, {
+  pattern = "*",
+  command = "checktime",
+})
+
+
 vim.api.nvim_create_user_command("Cheatsheet", function()
     vim.cmd("tabnew ~/.config/nvim/nvim_keymap_cheatsheet.md")
 end, { desc = "Open Neovim Keymap Cheatsheet" })

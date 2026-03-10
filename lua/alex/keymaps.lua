@@ -1,4 +1,29 @@
 local builtin = require("telescope.builtin")
+
+local function move_to_direction(direction)
+    local current_win = vim.api.nvim_get_current_win()
+    vim.cmd("wincmd " .. direction)
+
+    if vim.api.nvim_get_current_win() ~= current_win then
+        return
+    end
+
+    if not vim.env.TMUX then
+        return
+    end
+
+    local tmux_direction = ({
+        h = "L",
+        j = "D",
+        k = "U",
+        l = "R",
+    })[direction]
+
+    if tmux_direction then
+        vim.fn.system({ "tmux", "select-pane", "-" .. tmux_direction })
+    end
+end
+
 vim.keymap.set(
     "n",
     "<leader>ff",
@@ -69,6 +94,13 @@ vim.keymap.set(
     "<cmd>ToggleTerm<CR>",
     { desc = "Toggle Terminal" }
 )
+vim.keymap.set("n", "<leader>tz", function()
+    if vim.env.TMUX then
+        vim.fn.system({ "tmux", "resize-pane", "-Z" })
+    else
+        vim.notify("Tmux session not detected", vim.log.levels.WARN)
+    end
+end, { desc = "Toggle Assistant Pane" })
 vim.keymap.set(
     "t",
     "<Esc>",
@@ -87,26 +119,38 @@ end, { noremap = true, silent = true, desc = "Restore Last Session" })
 -- End of session management
 --
 -- Resize splits with Ctrl + arrow keys
-vim.keymap.set("n", "<C-Up>", ":resize -2<CR>", { silent = true })
-vim.keymap.set("n", "<C-Down>", ":resize +2<CR>", { silent = true })
+vim.keymap.set("n", "<C-Up>", ":resize -2<CR>", { silent = true, desc = "Resize split up" })
+vim.keymap.set("n", "<C-Down>", ":resize +2<CR>", { silent = true, desc = "Resize split down" })
 vim.keymap.set(
     "n",
     "<C-Left>",
     ":vertical resize -2<CR>",
-    { silent = true }
+    { silent = true, desc = "Resize split left" }
 )
 vim.keymap.set(
     "n",
     "<C-Right>",
     ":vertical resize +2<CR>",
-    { silent = true }
+    { silent = true, desc = "Resize split right" }
 )
 -- Navigation
 -- Instead of <C-w>h/j/k/l to move, use sh/sj/sk/sl
-vim.keymap.set("n", "sh", "<C-w>h")
-vim.keymap.set("n", "sj", "<C-w>j")
-vim.keymap.set("n", "sk", "<C-w>k")
-vim.keymap.set("n", "sl", "<C-w>l")
+vim.keymap.set("n", "sh", "<C-w>h", { desc = "Move to left split" })
+vim.keymap.set("n", "sj", "<C-w>j", { desc = "Move to lower split" })
+vim.keymap.set("n", "sk", "<C-w>k", { desc = "Move to upper split" })
+vim.keymap.set("n", "sl", "<C-w>l", { desc = "Move to right split" })
+vim.keymap.set("n", "<leader>sh", function()
+    move_to_direction("h")
+end, { desc = "Move left across Neovim/Tmux" })
+vim.keymap.set("n", "<leader>sj", function()
+    move_to_direction("j")
+end, { desc = "Move down across Neovim/Tmux" })
+vim.keymap.set("n", "<leader>sk", function()
+    move_to_direction("k")
+end, { desc = "Move up across Neovim/Tmux" })
+vim.keymap.set("n", "<leader>sl", function()
+    move_to_direction("l")
+end, { desc = "Move right across Neovim/Tmux" })
 vim.keymap.set("n", "<leader>b", "<C-^>", { desc = "Previous buffer" })
 
 --
@@ -226,8 +270,8 @@ vim.keymap.set(
     { desc = "Find References" }
 )
 
-vim.keymap.set("n", "gb", "<C-o>")
-vim.keymap.set("n", "gf", "<C-i>")
+vim.keymap.set("n", "gb", "<C-o>", { desc = "Jump back" })
+vim.keymap.set("n", "gf", "<C-i>", { desc = "Jump forward" })
 
 -- Reload config
 vim.keymap.set("n", "<leader>rc", function()
@@ -251,6 +295,10 @@ end, { desc = "DAP Step Into" })
 vim.keymap.set("n", "<leader>do", function()
     require("dap").step_out()
 end, { desc = "DAP Step Out" })
+vim.keymap.set("n", "<leader>dp", function()
+  require("dap").pause()
+end, { desc = "DAP Pause (interrupt)" })
+
 
 -- GTest-specific
 vim.keymap.set("n", "<leader>dt", function()
@@ -273,3 +321,9 @@ vim.keymap.set(
     vim.diagnostic.open_float,
     { desc = "Show Diagnostic Under Cursor" }
 )
+
+-- Map comma to act like @ so you can use ,a instead of @a
+vim.keymap.set("n", ",", "@", { noremap = true, desc = "Run macro from register" })
+
+-- Map ,, to repeat the last macro (like @@)
+vim.keymap.set("n", ",,", "@@", { noremap = true, desc = "Repeat last macro" })

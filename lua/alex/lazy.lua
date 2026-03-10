@@ -15,6 +15,26 @@ require("lazy").setup({ -- your plugins here
     { "nvim-treesitter/nvim-treesitter", build = ":TSUpdate" },
     { "nvim-lualine/lualine.nvim" },
     {
+        "folke/which-key.nvim",
+        event = "VeryLazy",
+        opts = {
+            delay = 0,
+            spec = {
+                { "<leader>f", group = "Find" },
+                { "<leader>t", group = "Tabs/Terminal" },
+                { "<leader>r", group = "Restore/Reload" },
+                { "<leader>d", group = "Debug" },
+                { "<leader>s", group = "Splits/Sidebar" },
+                { "<leader>q", group = "Session" },
+            },
+        },
+        config = function(_, opts)
+            local wk = require("which-key")
+            wk.setup(opts)
+            wk.add(opts.spec)
+        end,
+    },
+    {
         "nvim-telescope/telescope.nvim",
         dependencies = {
             "nvim-lua/plenary.nvim",
@@ -51,6 +71,7 @@ require("lazy").setup({ -- your plugins here
                     )
                 end,
             })
+            lspconfig.cmake.setup({})
         end,
     },
     -- Sidebar with tree

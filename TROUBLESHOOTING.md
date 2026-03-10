@@ -1,0 +1,144 @@
+# Troubleshooting
+
+This file captures the failure modes that are most likely to come up when asking questions about this setup.
+
+## Setup entrypoints
+
+- `setup.sh`: chooses the OS-specific installer
+- `setup/install_linux.sh`
+- `setup/install_mac.sh`
+- `setup/install_windows.ps1`
+- `setup/install_ai_clis.sh`
+
+## Tmux launcher entrypoints
+
+- `bin/nvim-workspace` -> `scripts/nvim_tmux_workspace.sh`
+- `bin/nwt` -> `scripts/tmux_toggle_assistant_pane.sh`
+
+## Common issues
+
+### `:Telescope live_grep` does nothing or errors
+
+Likely cause: `rg` is missing.
+
+Where it shows up:
+
+- startup warning from `lua/alex/check_dependencies.lua`
+- `<leader>fg`
+
+### LSP commands like `gd` or `gr` do not work
+
+Likely causes:
+
+- `clangd` is not installed
+- the project does not expose compile flags cleanly
+- `compile_commands.json` is missing or stale
+
+Relevant files:
+
+- `lua/alex/lazy.lua`
+- `lua/alex/options.lua`
+
+### Saving a Lua file errors or silently fails to format
+
+Likely cause: the config hardcodes Stylua to:
+
+`/usr/local/bin/stylua`
+
+If Stylua is installed elsewhere, format-on-save will not work until the path is changed.
+
+Relevant file:
+
+- `init.lua`
+
+### DAP debugging is configured but cannot launch
+
+Likely cause: `OpenDebugAD7` is not found under:
+
+`~/.vscode/extensions/ms-vscode.cpptools-*/debugAdapters/bin/OpenDebugAD7`
+
+The C/C++ DAP adapter is discovered dynamically from that VS Code extension path.
+
+Relevant file:
+
+- `lua/alex/dap.lua`
+
+### ROS 2 attach cannot find a process
+
+Likely causes:
+
+- target process is not running with `--ros-args`
+- the process is a filtered-out helper such as `ros2 launch`, `ros2 bag`, or the `ros2` CLI
+
+Relevant file:
+
+- `lua/alex/dap.lua`
+
+### `<leader>tz` says tmux is not detected
+
+Likely cause: Neovim is not running inside a tmux session, so pane zoom toggling cannot work.
+
+Relevant files:
+
+- `lua/alex/keymaps.lua`
+- `scripts/tmux_toggle_assistant_pane.sh`
+
+### `nvim-workspace` opens, but the assistant pane is wrong
+
+The launcher behavior is:
+
+- assistant defaults to `codex` if available
+- otherwise it falls back to `opencode`
+- if neither exists, it exits with an error
+- assistant pane defaults to the `NeoVimSetup` repo, not the project path
+
+Relevant file:
+
+- `scripts/nvim_tmux_workspace.sh`
+
+### `nvim-workspace` opens the project, but not the file tree how you expect
+
+Behavior is path-dependent:
+
+- if the argument is a directory, Neovim runs `nvim '+NvimTreeOpen' '+wincmd p'`
+- if the argument is a file, Neovim opens that file and then opens the tree
+
+Relevant file:
+
+- `scripts/nvim_tmux_workspace.sh`
+
+### Header/source swap misses the file you expect
+
+There are two switching systems:
+
+- manual `<leader>sf` logic in `lua/alex/keymaps.lua`
+- projectionist heuristics in `lua/alex/projectionist.lua`
+
+The manual swap expects a project layout with `src/` and `include/`.
+
+### Session restore commands are confusing
+
+There are two groups of mappings:
+
+- `<leader>rs` / `<leader>rl` from `lua/alex/keymaps.lua`
+- `<leader>qs`, `<leader>ql`, `<leader>qd` from the `persistence.nvim` plugin config in `lua/alex/lazy.lua`
+
+Both target persistence/session restore behavior.
+
+## Good files to inspect first during debugging
+
+- `init.lua`
+- `lua/alex/keymaps.lua`
+- `lua/alex/lazy.lua`
+- `lua/alex/dap.lua`
+- `scripts/nvim_tmux_workspace.sh`
+
+## Short environment checklist
+
+If someone asks why part of the setup does not work, check:
+
+1. Is Neovim actually using this repo as `~/.config/nvim`?
+2. Is the missing behavior from Neovim config, a plugin, or the tmux launcher?
+3. Are external commands installed: `rg`, `clangd`, `cmake`, `git`, `tmux`, `codex`, `opencode`?
+4. Is `/usr/local/bin/stylua` present?
+5. Is the VS Code C++ debug adapter installed?
