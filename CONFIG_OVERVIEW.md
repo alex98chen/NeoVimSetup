@@ -84,6 +84,12 @@ Also effectively required by current config:
 
 ## Important workflows
 
+### Tmux launcher modes
+
+- `nw` / `nvim-workspace`: Neovim plus one assistant pane
+- `nwai`: Neovim plus two assistant panes on the right side
+- in `nwai`, the top assistant uses the opened project directory and the bottom assistant uses this repo
+
 ### Search and navigation
 
 - `<leader>ff`: find files

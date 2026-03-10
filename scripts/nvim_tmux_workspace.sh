@@ -4,17 +4,20 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-Usage: nvim_tmux_workspace.sh [path] [--assistant codex|opencode|auto] [--assistant-dir DIR] [--layout bottom|right] [--size N] [--session NAME]
+Usage: nvim_tmux_workspace.sh [path] [--assistant codex|opencode|auto] [--assistant-dir DIR] [--layout bottom|right] [--size N] [--session NAME] [--project-assistant]
 
 Creates a tmux workspace with Neovim in the main pane and an assistant CLI
 (`codex` or `opencode`) in a second pane. Neovim opens in the requested
 workspace path, while the assistant pane defaults to this NeoVimSetup repo.
+With --project-assistant, the assistant side is split into two panes:
+top pane for the opened project/workspace directory, bottom pane for this repo.
 
 Examples:
   nvim_tmux_workspace.sh
   nvim_tmux_workspace.sh ~/src/project --assistant codex
   nvim_tmux_workspace.sh . --assistant-dir ~/notes/neovim-help
   nvim_tmux_workspace.sh . --layout right --size 20
+  nvim_tmux_workspace.sh . --project-assistant
 EOF
 }
 
@@ -56,6 +59,7 @@ assistant="auto"
 layout="right"
 size="20"
 session_name=""
+project_assistant="0"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
 default_assistant_dir="$(cd "$script_dir/.." 2>/dev/null && pwd)"
 assistant_dir="$default_assistant_dir"
@@ -81,6 +85,10 @@ while [[ $# -gt 0 ]]; do
         --session)
             session_name="${2:-}"
             shift 2
+            ;;
+        --project-assistant)
+            project_assistant="1"
+            shift
             ;;
         -h|--help)
             usage
@@ -150,13 +158,25 @@ if [[ "$assistant_cmd" == "codex" ]]; then
 fi
 
 assistant_shell_cmd="cd $(printf '%q' "$assistant_dir") && exec $assistant_exec_cmd"
+project_assistant_shell_cmd="cd $(printf '%q' "$workspace_dir") && exec $assistant_exec_cmd"
 nvim_shell_cmd="cd $(printf '%q' "$workspace_dir") && exec $nvim_target_cmd"
 split_size="${size}%"
+
+create_assistant_layout() {
+    local target="$1"
+    local assistant_pane
+
+    assistant_pane="$(tmux split-window -P -F '#{pane_id}' "$split_flag" -t "$target" -l "$split_size" -c "$assistant_dir" "$assistant_shell_cmd")"
+
+    if [[ "$project_assistant" == "1" ]]; then
+        tmux split-window -v -t "$assistant_pane" -l 50% -c "$workspace_dir" "$project_assistant_shell_cmd"
+    fi
+}
 
 if [[ -n "${TMUX:-}" ]]; then
     tmux new-window -n "$session_name" -c "$workspace_dir"
     tmux send-keys -t "$session_name" "$nvim_shell_cmd" C-m
-    tmux split-window "$split_flag" -t "$session_name" -l "$split_size" -c "$assistant_dir" "$assistant_shell_cmd"
+    create_assistant_layout "$session_name"
     tmux select-pane -t "$session_name:.1"
     exit 0
 fi
@@ -166,6 +186,6 @@ if tmux has-session -t "$session_name" 2>/dev/null; then
 fi
 
 tmux new-session -d -s "$session_name" -c "$workspace_dir" "$nvim_shell_cmd"
-tmux split-window "$split_flag" -t "$session_name" -l "$split_size" -c "$assistant_dir" "$assistant_shell_cmd"
+create_assistant_layout "$session_name"
 tmux select-pane -t "$session_name:.1"
 exec tmux attach-session -t "$session_name"

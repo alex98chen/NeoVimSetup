@@ -12,7 +12,8 @@ Run:
 
 That installs the core dependencies, symlinks this repo to `~/.config/nvim`, bootstraps
 `lazy.nvim`, installs Codex and OpenCode CLIs, and installs a launcher at
-`~/.local/bin/nvim-workspace` plus short aliases at `~/.local/bin/nw` and `~/.local/bin/nwt`.
+`~/.local/bin/nvim-workspace` plus short aliases at `~/.local/bin/nw`,
+`~/.local/bin/nwai`, and `~/.local/bin/nwt`.
 It also installs the repo-managed tmux config to `~/.tmux.conf` and
 `~/.config/tmux/tmux.conf`.
 
@@ -78,6 +79,7 @@ Use:
 ```bash
 nvim-workspace [path]
 nw [path]
+nwai [path]
 nwt
 ```
 
@@ -92,6 +94,12 @@ Defaults:
 - assistant pane width at 20%
 - assistant selection defaults to `codex` if installed, otherwise `opencode`
 - assistant working directory defaults to this `NeoVimSetup` repo
+
+`nwai [path]` uses the same layout, but splits the assistant side into two equal
+stacked panes:
+
+- top assistant pane opens in the requested project/workspace directory
+- bottom assistant pane opens in this `NeoVimSetup` repo
 
 Neovim opens in the `[path]` you pass to `nw`, while the assistant pane opens in
 the assistant directory.
@@ -118,10 +126,12 @@ Examples:
 ```bash
 nvim-workspace
 nw
+nwai
 nwt
 nvim-workspace ~/src/my-project --assistant codex
 nvim-workspace . --assistant opencode --layout right --size 20
 nvim-workspace . --assistant-dir ~/notes/neovim-help
+nwai ~/src/my-project
 ```
 
 Options:
@@ -131,3 +141,4 @@ Options:
 - `--layout bottom|right`
 - `--size N`
 - `--session NAME`
+- `--project-assistant`

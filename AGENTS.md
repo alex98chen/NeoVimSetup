@@ -9,6 +9,7 @@ This repository manages:
 - the Neovim configuration linked to `~/.config/nvim`
 - setup/bootstrap scripts for Linux, macOS, and Windows
 - the tmux-based `nvim-workspace` launcher
+- the dual-assistant `nwai` launcher alias
 - the repo-managed tmux config linked to `~/.tmux.conf` and `~/.config/tmux/tmux.conf`
 
 ## Read This First
@@ -45,6 +46,7 @@ For most questions, inspect files in this order:
 ## Important Behavior
 
 - `nw` and `nvim-workspace` create a tmux session/window with Neovim in one pane and `codex` or `opencode` in the other.
+- `nwai` creates the same layout but splits the assistant side into a top project assistant pane and a bottom repo assistant pane.
 - The assistant pane defaults to this repo, not the target project directory.
 - The launcher prefers `codex`; it falls back to `opencode`.
 - The launcher starts `codex` with `--no-alt-screen`.

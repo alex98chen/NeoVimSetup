@@ -13,6 +13,7 @@ This file captures the failure modes that are most likely to come up when asking
 ## Tmux launcher entrypoints
 
 - `bin/nvim-workspace` -> `scripts/nvim_tmux_workspace.sh`
+- `bin/nwai` -> `scripts/nvim_tmux_workspace.sh --project-assistant`
 - `bin/nwt` -> `scripts/tmux_toggle_assistant_pane.sh`
 
 ## Common issues
@@ -91,6 +92,31 @@ The launcher behavior is:
 - otherwise it falls back to `opencode`
 - if neither exists, it exits with an error
 - assistant pane defaults to the `NeoVimSetup` repo, not the project path
+
+Relevant file:
+
+- `scripts/nvim_tmux_workspace.sh`
+
+### `nwai` opens two assistants, but in the wrong directories
+
+The dual-assistant behavior is:
+
+- the top assistant pane opens in the requested project/workspace directory
+- the bottom assistant pane opens in the configured assistant directory
+- if no `--assistant-dir` is provided, that bottom pane defaults to this repo
+
+Relevant file:
+
+- `scripts/nvim_tmux_workspace.sh`
+
+### `nw` or `nwai` exits with `size missing`
+
+Likely cause: the dual-assistant launcher path is calling tmux with an invalid nested split-size flag.
+
+Check:
+
+- this repo is updated to a version where `scripts/nvim_tmux_workspace.sh` creates the nested assistant split with `tmux split-window -l 50%`
+- `tmux -V` works and the installed tmux is the one you expect on `PATH`
 
 Relevant file:
 

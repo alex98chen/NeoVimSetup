@@ -24,8 +24,9 @@ ln -sfn "$CONFIG_DIR/tmux/.tmux.conf" ~/.config/tmux/tmux.conf
 mkdir -p ~/.local/bin
 ln -sfn "$CONFIG_DIR/bin/nvim-workspace" ~/.local/bin/nvim-workspace
 ln -sfn "$CONFIG_DIR/bin/nvim-workspace" ~/.local/bin/nw
+ln -sfn "$CONFIG_DIR/bin/nwai" ~/.local/bin/nwai
 ln -sfn "$CONFIG_DIR/bin/nwt" ~/.local/bin/nwt
-chmod +x "$CONFIG_DIR/bin/nvim-workspace" "$CONFIG_DIR/bin/nwt" "$CONFIG_DIR/scripts/nvim_tmux_workspace.sh" "$CONFIG_DIR/scripts/tmux_toggle_assistant_pane.sh"
+chmod +x "$CONFIG_DIR/bin/nvim-workspace" "$CONFIG_DIR/bin/nwai" "$CONFIG_DIR/bin/nwt" "$CONFIG_DIR/scripts/nvim_tmux_workspace.sh" "$CONFIG_DIR/scripts/tmux_toggle_assistant_pane.sh"
 
 # Bootstrap lazy.nvim if needed
 LAZY_PATH=~/.local/share/nvim/lazy/lazy.nvim
