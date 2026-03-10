@@ -144,7 +144,12 @@ if [[ "$layout" == "right" ]]; then
     split_flag="-h"
 fi
 
-assistant_shell_cmd="cd $(printf '%q' "$assistant_dir") && exec $assistant_cmd"
+assistant_exec_cmd="$assistant_cmd"
+if [[ "$assistant_cmd" == "codex" ]]; then
+    assistant_exec_cmd="codex --no-alt-screen"
+fi
+
+assistant_shell_cmd="cd $(printf '%q' "$assistant_dir") && exec $assistant_exec_cmd"
 nvim_shell_cmd="cd $(printf '%q' "$workspace_dir") && exec $nvim_target_cmd"
 split_size="${size}%"
 
