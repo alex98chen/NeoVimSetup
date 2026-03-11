@@ -56,6 +56,7 @@ require("lazy").setup({ -- your plugins here
 
     {
         "neovim/nvim-lspconfig",
+        enabled = vim.fn.has("nvim-0.10") == 1,
         config = function()
             local lspconfig = require("lspconfig")
 
@@ -240,8 +241,22 @@ require("lazy").setup({ -- your plugins here
         },
         config = function()
             require("alex.dap")
-            require("dapui").setup()
-            require("nvim-dap-virtual-text").setup()
+            local dapui_ok, dapui = pcall(require, "dapui")
+            if dapui_ok then
+                dapui.setup()
+            else
+                vim.notify("nvim-dap-ui is unavailable; debug UI is disabled", vim.log.levels.WARN)
+            end
+
+            local virtual_text_ok, virtual_text = pcall(require, "nvim-dap-virtual-text")
+            if virtual_text_ok then
+                virtual_text.setup()
+            else
+                vim.notify(
+                    "nvim-dap-virtual-text is unavailable; inline debug text is disabled",
+                    vim.log.levels.WARN
+                )
+            end
         end,
     },
 })

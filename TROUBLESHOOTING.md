@@ -18,6 +18,25 @@ This file captures the failure modes that are most likely to come up when asking
 
 ## Common issues
 
+### `nwai` or `nvim-workspace` says `command not found`
+
+Likely cause: the launcher symlink exists under `~/.local/bin`, but your current
+shell has not picked up that directory on `PATH` yet.
+
+Check:
+
+- `ls -l ~/.local/bin/nwai ~/.local/bin/nvim-workspace`
+- `printf '%s\n' "$PATH"`
+
+Immediate fix for the current shell:
+
+`export PATH="$HOME/.local/bin:$PATH"`
+
+Persistent fix:
+
+- rerun `./setup.sh` on a version of this repo that includes `setup/ensure_local_bin_path.sh`
+- or add `export PATH="$HOME/.local/bin:$PATH"` to your shell startup file manually
+
 ### `:Telescope live_grep` does nothing or errors
 
 Likely cause: `rg` is missing.
@@ -31,6 +50,7 @@ Where it shows up:
 
 Likely causes:
 
+- Neovim is older than 0.10, so `nvim-lspconfig` is skipped
 - `clangd` is not installed
 - the project does not expose compile flags cleanly
 - `compile_commands.json` is missing or stale
@@ -39,6 +59,23 @@ Relevant files:
 
 - `lua/alex/lazy.lua`
 - `lua/alex/options.lua`
+- `lua/alex/check_dependencies.lua`
+- `setup/install_linux.sh`
+- `setup/install_mac.sh`
+- `setup/install_windows.ps1`
+
+### Startup says `nvim-lspconfig requires Nvim version 0.10`
+
+Likely cause: Neovim is too old for the currently pinned `nvim-lspconfig`.
+
+Current behavior in this repo:
+
+- Neovim 0.10+ loads the LSP plugin normally
+- Neovim 0.9.x skips LSP setup and shows a warning instead of crashing startup
+
+Check:
+
+- `nvim --version`
 
 ### Saving a Lua file errors or silently fails to format
 
@@ -59,10 +96,27 @@ Likely cause: `OpenDebugAD7` is not found under:
 `~/.vscode/extensions/ms-vscode.cpptools-*/debugAdapters/bin/OpenDebugAD7`
 
 The C/C++ DAP adapter is discovered dynamically from that VS Code extension path.
+If it is missing, Neovim still starts; only C/C++ DAP launch/attach is disabled.
 
 Relevant file:
 
 - `lua/alex/dap.lua`
+- `setup/install_cpp_debug_adapter.sh`
+
+### Setup did not install `OpenDebugAD7`
+
+Likely cause: setup only auto-installs `ms-vscode.cpptools` when a VS Code CLI
+is already available as `code` or `code-insiders`.
+
+Check:
+
+- `command -v code`
+- `command -v code-insiders`
+- `code --list-extensions | grep ms-vscode.cpptools`
+
+Manual fix after VS Code is installed:
+
+- `code --install-extension ms-vscode.cpptools --force`
 
 ### ROS 2 attach cannot find a process
 
@@ -165,6 +219,8 @@ If someone asks why part of the setup does not work, check:
 
 1. Is Neovim actually using this repo as `~/.config/nvim`?
 2. Is the missing behavior from Neovim config, a plugin, or the tmux launcher?
-3. Are external commands installed: `rg`, `clangd`, `cmake`, `git`, `tmux`, `codex`, `opencode`?
-4. Is `/usr/local/bin/stylua` present?
-5. Is the VS Code C++ debug adapter installed?
+3. Is Neovim at least `0.10` if the issue is LSP-related?
+4. Are external commands installed: `rg`, `clangd`, `cmake`, `git`, `tmux`, `codex`, `opencode`?
+5. Is `/usr/local/bin/stylua` present?
+6. Is the VS Code C++ debug adapter installed?
+7. If setup was expected to install it, was `code` or `code-insiders` on `PATH` at setup time?

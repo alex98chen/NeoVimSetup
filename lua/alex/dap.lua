@@ -11,7 +11,10 @@ local matches = vim.fn.glob(
 )
 
 if #matches == 0 then
-    vim.notify("OpenDebugAD7 not found in ~/.vscode/extensions", vim.log.levels.ERROR)
+    vim.notify(
+        "OpenDebugAD7 not found in ~/.vscode/extensions; C/C++ DAP is disabled",
+        vim.log.levels.WARN
+    )
 else
     table.sort(matches)
     local cppdbg_path = matches[#matches]

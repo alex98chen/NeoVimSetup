@@ -48,7 +48,7 @@ After that, `init.lua`:
 
 ### Language and completion
 
-- `neovim/nvim-lspconfig`: currently configures `clangd` and `cmake`
+- `neovim/nvim-lspconfig`: currently configures `clangd` and `cmake` when running on Neovim 0.10+
 - `hrsh7th/nvim-cmp` plus snippet/path/buffer/LSP sources
 - `L3MON4D3/LuaSnip`: snippets
 
@@ -80,7 +80,15 @@ Also effectively required by current config:
 
 - `/usr/local/bin/stylua`: Lua auto-format-on-save hardcodes this path
 - `nvim`: for the tmux workspace launcher
-- `OpenDebugAD7` from the VS Code C++ extension: needed for DAP C/C++ debugging
+- Neovim 0.10+: required for `nvim-lspconfig` support
+- `OpenDebugAD7` from the VS Code C++ extension: needed only for DAP C/C++ debugging
+
+Setup behavior:
+
+- Linux setup installs `clangd` and `cmake` with `apt` by default
+- macOS setup installs `cmake` and Homebrew `llvm`, then symlinks `clangd` into `~/.local/bin`
+- Windows setup installs `llvm` and `cmake` with Chocolatey by default
+- Unix and Windows setup attempt `ms-vscode.cpptools` installation only when `code` or `code-insiders` is already available
 
 ## Important workflows
 

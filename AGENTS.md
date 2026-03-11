@@ -11,6 +11,7 @@ This repository manages:
 - the tmux-based `nvim-workspace` launcher
 - the dual-assistant `nwai` launcher alias
 - the repo-managed tmux config linked to `~/.tmux.conf` and `~/.config/tmux/tmux.conf`
+- shell startup updates that ensure `~/.local/bin` is on `PATH` for launcher commands
 
 ## Read This First
 
@@ -30,6 +31,7 @@ For most questions, inspect files in this order:
 - Linux install: `setup/install_linux.sh`
 - macOS install: `setup/install_mac.sh`
 - Windows install: `setup/install_windows.ps1`
+- VS Code C++ debug adapter install helper: `setup/install_cpp_debug_adapter.sh`
 - AI CLI install/update logic: `setup/install_ai_clis.sh`
 - Neovim startup: `init.lua`
 - Editor options: `lua/alex/options.lua`
@@ -50,6 +52,11 @@ For most questions, inspect files in this order:
 - The assistant pane defaults to this repo, not the target project directory.
 - The launcher prefers `codex`; it falls back to `opencode`.
 - The launcher starts `codex` with `--no-alt-screen`.
+- Linux and macOS setup append `export PATH="$HOME/.local/bin:$PATH"` to `~/.profile`, `~/.bashrc`, and `~/.zshrc` if missing.
+- Setup installs `clangd` and `cmake` by default unless `INSTALL_CPP_TOOLING=0` is set.
+- Setup only installs `ms-vscode.cpptools` when `code` or `code-insiders` is already on `PATH`; it does not install VS Code itself.
+- LSP configuration via `nvim-lspconfig` only loads on Neovim 0.10+; older Neovim versions warn and skip LSP setup.
+- Missing `OpenDebugAD7` only disables the C/C++ DAP adapter; it should not be treated as a startup-fatal error.
 - Neovim-to-tmux pane movement is defined in `lua/alex/keymaps.lua`.
 - Tmux pane movement, copy mode, and clipboard behavior are defined in `tmux/.tmux.conf`.
 

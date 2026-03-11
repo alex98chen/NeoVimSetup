@@ -13,6 +13,23 @@ local function check_exec(name, label)
     end
 end
 
+local function check_neovim_version()
+    if vim.fn.has("nvim-0.10") == 0 then
+        local version = vim.version()
+        local current = string.format("%d.%d.%d", version.major, version.minor, version.patch)
+        vim.schedule(function()
+            vim.notify(
+                string.format(
+                    "Neovim %s detected: LSP support is disabled until Neovim 0.10+ is installed",
+                    current
+                ),
+                vim.log.levels.WARN
+            )
+        end)
+    end
+end
+
+check_neovim_version()
 check_exec("rg", "ripgrep (required for Telescope live_grep)")
 check_exec("clangd", "C++ LSP backend (for Find Usages)")
 check_exec("cmake", "C++ build system (needed for compile_commands.json)")

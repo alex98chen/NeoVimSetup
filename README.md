@@ -16,6 +16,15 @@ That installs the core dependencies, symlinks this repo to `~/.config/nvim`, boo
 `~/.local/bin/nwai`, and `~/.local/bin/nwt`.
 It also installs the repo-managed tmux config to `~/.tmux.conf` and
 `~/.config/tmux/tmux.conf`.
+On Linux and macOS, setup also adds `~/.local/bin` to `~/.profile`, `~/.bashrc`,
+and `~/.zshrc` if that export is missing.
+By default, setup also installs `clangd` and `cmake`. If a VS Code CLI
+(`code` or `code-insiders`) is already installed, setup also installs the
+`ms-vscode.cpptools` extension so `OpenDebugAD7` is available for C/C++ DAP.
+
+Neovim 0.10 or newer is required for the repo's LSP setup via `nvim-lspconfig`.
+On Neovim 0.9.x, the rest of the config still loads, but LSP support is skipped
+with a warning instead of crashing startup.
 
 If you want to skip one or both AI CLIs during setup:
 
@@ -41,6 +50,14 @@ MIN_CODEX_VERSION=0.28.0 ./setup.sh
 MIN_OPENCODE_VERSION=0.6.4 ./setup.sh
 ```
 
+If you want to skip C/C++ tooling or the VS Code debug adapter:
+
+```bash
+INSTALL_CPP_TOOLING=0 ./setup.sh
+INSTALL_CPPDBG=0 ./setup.sh
+INSTALL_CPP_TOOLING=0 INSTALL_CPPDBG=0 ./setup.sh
+```
+
 ## CLI login
 
 After install, authenticate each tool once:
@@ -59,6 +76,13 @@ The CLI installers use a user-local npm prefix by default:
 ```
 
 If that directory is not already on your `PATH`, add this to your shell config:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+If you ran `./setup.sh` in your current shell and commands like `nwai` still say
+`command not found`, apply it immediately with:
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"

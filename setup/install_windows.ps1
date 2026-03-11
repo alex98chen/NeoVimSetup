@@ -1,8 +1,15 @@
 # Requires running in an Admin PowerShell window
 
-Write-Output "Installing Neovim, Git, tmux, and Node.js with Chocolatey..."
+$installCppTooling = if ([string]::IsNullOrWhiteSpace($env:INSTALL_CPP_TOOLING)) { "1" } else { $env:INSTALL_CPP_TOOLING }
+$installCppDbg = if ([string]::IsNullOrWhiteSpace($env:INSTALL_CPPDBG)) { "1" } else { $env:INSTALL_CPPDBG }
 
-choco install neovim git tmux nodejs -y
+$packages = @("neovim", "git", "tmux", "nodejs")
+if ($installCppTooling -eq "1") {
+    $packages += @("llvm", "cmake")
+}
+
+Write-Output "Installing dependencies with Chocolatey..."
+choco install @packages -y
 
 # Create symlink (adjust paths if needed)
 $source = "$PWD"
@@ -77,5 +84,18 @@ function Install-Or-UpgradeCli($BinaryName, $PackageName, $InstallFlag, $ForceFl
 
 Install-Or-UpgradeCli "codex" "@openai/codex" $env:INSTALL_CODEX $env:FORCE_INSTALL_CODEX ${env:MIN_CODEX_VERSION}
 Install-Or-UpgradeCli "opencode" "opencode-ai" $env:INSTALL_OPENCODE $env:FORCE_INSTALL_OPENCODE ${env:MIN_OPENCODE_VERSION}
+
+if ($installCppDbg -eq "1") {
+    $vsCodeCli = Get-Command code -ErrorAction SilentlyContinue
+    if (-not $vsCodeCli) {
+        $vsCodeCli = Get-Command code-insiders -ErrorAction SilentlyContinue
+    }
+
+    if ($vsCodeCli) {
+        & $vsCodeCli.Source --install-extension ms-vscode.cpptools --force
+    } else {
+        Write-Output "VS Code CLI not found. Skipping ms-vscode.cpptools install; OpenDebugAD7 will remain unavailable until the extension is installed."
+    }
+}
 
 Write-Output "Setup complete. Run 'nvim' from a new terminal. The tmux workspace launcher is only installed on Unix-like systems."
