@@ -2,6 +2,10 @@
 
 Neovim config plus bootstrap scripts for reproducing the same setup on new machines.
 
+## Requirements
+
+- Neovim 0.11+
+
 ## Install
 
 Run:
