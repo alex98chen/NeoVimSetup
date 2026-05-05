@@ -46,6 +46,20 @@ Where it shows up:
 - startup warning from `lua/alex/check_dependencies.lua`
 - `<leader>fg`
 
+### `:DiffviewOpen` or Git hunk commands fail
+
+Likely causes:
+
+- plugins have not been installed yet after a config change
+- `git` is missing from `PATH`
+- the current file is not inside a Git worktree
+
+Try:
+
+- `<leader>rp` or `:Lazy sync`
+- `:checkhealth`
+- `git status` in the project root
+
 ### LSP commands like `gd` or `gr` do not work
 
 Likely causes:
@@ -204,6 +218,17 @@ There are two groups of mappings:
 - `<leader>qs`, `<leader>ql`, `<leader>qd` from the `persistence.nvim` plugin config in `lua/alex/lazy.lua`
 
 Both target persistence/session restore behavior.
+
+### Reloading config does not pick up a new plugin
+
+`<leader>rc` only re-runs `init.lua` in the current process.
+
+If you changed the plugin list in `lua/alex/lazy.lua`, run:
+
+- `<leader>rp` or `:Lazy sync`
+
+If the plugin was just installed and commands still are not available, quit only Neovim with
+`:qa` and relaunch `nvim` in the same tmux pane. You do not need to recreate the tmux session.
 
 ## Good files to inspect first during debugging
 

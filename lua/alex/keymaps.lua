@@ -69,6 +69,23 @@ vim.keymap.set(
     builtin.help_tags,
     { desc = "Help Tags" }
 )
+vim.keymap.set("n", "<leader>gv", "<cmd>DiffviewOpen<CR>", { desc = "Open Git Diff View" })
+vim.keymap.set(
+    "n",
+    "<leader>gh",
+    "<cmd>DiffviewFileHistory %<CR>",
+    { desc = "File Git History" }
+)
+vim.keymap.set("n", "<leader>gq", "<cmd>DiffviewClose<CR>", { desc = "Close Git Diff View" })
+vim.keymap.set("n", "<leader>gn", function()
+    require("gitsigns").next_hunk()
+end, { desc = "Next Git Hunk" })
+vim.keymap.set("n", "<leader>gp", function()
+    require("gitsigns").prev_hunk()
+end, { desc = "Previous Git Hunk" })
+vim.keymap.set("n", "<leader>gb", function()
+    require("gitsigns").preview_hunk()
+end, { desc = "Preview Git Hunk" })
 -- nvim-tree bindings
 vim.keymap.set(
     "n",
@@ -277,6 +294,7 @@ vim.keymap.set("n", "gf", "<C-i>", { desc = "Jump forward" })
 vim.keymap.set("n", "<leader>rc", function()
     dofile(vim.fn.stdpath("config") .. "/init.lua")
 end, { desc = "Reload Config" })
+vim.keymap.set("n", "<leader>rp", "<cmd>Lazy sync<CR>", { desc = "Sync Plugins" })
 
 -- Debug
 -- Debugging core actions

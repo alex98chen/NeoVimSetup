@@ -44,6 +44,8 @@ After that, `init.lua`:
 - `folke/which-key.nvim`: leader-key hints
 - `akinsho/toggleterm.nvim`: terminal pane inside Neovim
 - `nvim-treesitter/nvim-treesitter`: syntax/tree parsing
+- `lewis6991/gitsigns.nvim`: inline Git hunk signs and hunk preview
+- `sindrets/diffview.nvim`: Git diff and file-history views in tabs/splits
 - `EdenEast/nightfox.nvim` and `folke/tokyonight.nvim`: themes
 
 ### Language and completion
@@ -97,6 +99,7 @@ Setup behavior:
 - `nw` / `nvim-workspace`: Neovim plus one assistant pane
 - `nwai`: Neovim plus two assistant panes on the right side
 - in `nwai`, the top assistant uses the opened project directory and the bottom assistant uses this repo
+- default assistant pane size is `15` percent unless overridden with `--size`
 
 ### Search and navigation
 
@@ -104,7 +107,18 @@ Setup behavior:
 - `<leader>fg`: live grep
 - `<leader>fb`: buffers
 - `<leader>fh`: help tags
+- `<leader>gv`: open Diffview against the current repo
+- `<leader>gh`: open Diffview file history for the current file
+- `<leader>gq`: close Diffview
+- `<leader>gn` / `<leader>gp`: jump between Git hunks in the current buffer
+- `<leader>gb`: preview the current Git hunk
 - `<leader>sb`: toggle file tree
+
+### Reload workflow
+
+- `<leader>rc`: re-run `init.lua` inside the current Neovim session
+- `<leader>rp`: run `:Lazy sync` after plugin list/config changes
+- restarting Neovim does not require restarting tmux; quit only the editor process in its pane
 
 ### Splits and tmux
 
@@ -135,6 +149,7 @@ Setup behavior:
 - Header/source switching assumes a conventional `src/` and `include/` layout.
 - The launcher is designed around tmux plus an AI CLI pane.
 - Transparent backgrounds are intentional and set manually after colorscheme load.
+- Visual Git review is built around `diffview.nvim` for full diffs and `gitsigns.nvim` for inline hunks.
 
 ## If a future answer seems wrong
 

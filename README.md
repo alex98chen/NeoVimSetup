@@ -115,7 +115,7 @@ That creates a tmux workspace with:
 Defaults:
 
 - assistant pane on the right
-- assistant pane width at 20%
+- assistant pane width at 15%
 - assistant selection defaults to `codex` if installed, otherwise `opencode`
 - assistant working directory defaults to this `NeoVimSetup` repo
 
@@ -153,7 +153,7 @@ nw
 nwai
 nwt
 nvim-workspace ~/src/my-project --assistant codex
-nvim-workspace . --assistant opencode --layout right --size 20
+nvim-workspace . --assistant opencode --layout right --size 15
 nvim-workspace . --assistant-dir ~/notes/neovim-help
 nwai ~/src/my-project
 ```
@@ -166,3 +166,29 @@ Options:
 - `--size N`
 - `--session NAME`
 - `--project-assistant`
+
+## Visual Git review in Neovim
+
+The config includes:
+
+- `diffview.nvim` for side-by-side Git diffs and file history
+- `gitsigns.nvim` for inline hunk markers in the sign column
+
+Useful mappings:
+
+- `<leader>gv`: open a repo diff view
+- `<leader>gh`: open Git history for the current file
+- `<leader>gq`: close the diff view tab
+- `<leader>gn` / `<leader>gp`: jump to next/previous Git hunk
+- `<leader>gb`: preview the current Git hunk
+
+These operate on tracked Git content, so ignored files are naturally excluded from the view.
+
+## Reloading Neovim inside tmux
+
+You do not need to restart tmux.
+
+- For normal config edits, use `<leader>rc` to reload `init.lua` in the current Neovim session.
+- For plugin changes, use `<leader>rp` or `:Lazy sync`.
+- If a newly installed plugin still does not expose its commands, quit only Neovim with `:qa`
+  and start `nvim` again in the same tmux pane.

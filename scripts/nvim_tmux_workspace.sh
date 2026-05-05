@@ -16,7 +16,7 @@ Examples:
   nvim_tmux_workspace.sh
   nvim_tmux_workspace.sh ~/src/project --assistant codex
   nvim_tmux_workspace.sh . --assistant-dir ~/notes/neovim-help
-  nvim_tmux_workspace.sh . --layout right --size 20
+  nvim_tmux_workspace.sh . --layout right --size 15
   nvim_tmux_workspace.sh . --project-assistant
 EOF
 }
@@ -57,7 +57,7 @@ pick_assistant() {
 path_arg="."
 assistant="auto"
 layout="right"
-size="20"
+size="15"
 session_name=""
 project_assistant="0"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"

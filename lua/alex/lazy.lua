@@ -21,6 +21,7 @@ require("lazy").setup({ -- your plugins here
             delay = 0,
             spec = {
                 { "<leader>f", group = "Find" },
+                { "<leader>g", group = "Git" },
                 { "<leader>t", group = "Tabs/Terminal" },
                 { "<leader>r", group = "Restore/Reload" },
                 { "<leader>d", group = "Debug" },
@@ -42,6 +43,27 @@ require("lazy").setup({ -- your plugins here
         },
     },
     {
+        "lewis6991/gitsigns.nvim",
+        config = function()
+            require("gitsigns").setup({
+                signs = {
+                    add = { text = "+" },
+                    change = { text = "~" },
+                    delete = { text = "_" },
+                    topdelete = { text = "^" },
+                    changedelete = { text = "~" },
+                },
+                current_line_blame = false,
+            })
+        end,
+    },
+    {
+        "sindrets/diffview.nvim",
+        dependencies = {
+            "nvim-lua/plenary.nvim",
+        },
+    },
+    {
         "folke/tokyonight.nvim",
         lazy = false,
         priority = 1000,
@@ -58,9 +80,7 @@ require("lazy").setup({ -- your plugins here
         "neovim/nvim-lspconfig",
         enabled = vim.fn.has("nvim-0.10") == 1,
         config = function()
-            local lspconfig = require("lspconfig")
-
-            lspconfig.clangd.setup({
+            vim.lsp.config("clangd", {
                 on_init = function(client)
                     -- Filter out workspace folders containing /install/
                     local folders = client.workspace_folders or {}
@@ -72,7 +92,10 @@ require("lazy").setup({ -- your plugins here
                     )
                 end,
             })
-            lspconfig.cmake.setup({})
+            vim.lsp.enable("clangd")
+
+            vim.lsp.config("cmake", {})
+            vim.lsp.enable("cmake")
         end,
     },
     -- Sidebar with tree

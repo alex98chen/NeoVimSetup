@@ -50,6 +50,7 @@ For most questions, inspect files in this order:
 - `nw` and `nvim-workspace` create a tmux session/window with Neovim in one pane and `codex` or `opencode` in the other.
 - `nwai` creates the same layout but splits the assistant side into a top project assistant pane and a bottom repo assistant pane.
 - The assistant pane defaults to this repo, not the target project directory.
+- The default assistant pane size is 15% unless `--size` is passed.
 - The launcher prefers `codex`; it falls back to `opencode`.
 - The launcher starts `codex` with `--no-alt-screen`.
 - Linux and macOS setup append `export PATH="$HOME/.local/bin:$PATH"` to `~/.profile`, `~/.bashrc`, and `~/.zshrc` if missing.
@@ -59,6 +60,8 @@ For most questions, inspect files in this order:
 - Missing `OpenDebugAD7` only disables the C/C++ DAP adapter; it should not be treated as a startup-fatal error.
 - Neovim-to-tmux pane movement is defined in `lua/alex/keymaps.lua`.
 - Tmux pane movement, copy mode, and clipboard behavior are defined in `tmux/.tmux.conf`.
+- Visual Git review inside Neovim is provided by `diffview.nvim` and `gitsigns.nvim`.
+- `<leader>rc` reloads the current Neovim config, while `<leader>rp` runs `:Lazy sync` for plugin changes without restarting tmux.
 
 ## Maintenance Rule
 
